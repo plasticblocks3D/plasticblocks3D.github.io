@@ -143,7 +143,9 @@ function renderPageEditorFields() {
         label.textContent = field.label;
         wrapper.appendChild(label);
 
-        if (field.type === "image") {
+        if (field.type === "link-list") {
+            renderFounderProfileLinksEditor(wrapper, field, value);
+        } else if (field.type === "image") {
             const preview = document.createElement("img");
             preview.className = "page-editor-image-preview";
             preview.alt = field.label;
@@ -190,7 +192,11 @@ function renderPageEditorFields() {
         const restore = document.createElement("button");
         restore.type = "button";
         restore.className = "small-action-button";
-        restore.textContent = field.type === "image" ? "Restore original image" : "Use original text";
+        restore.textContent = field.type === "image"
+            ? "Restore original image"
+            : field.type === "link-list"
+                ? "Restore original links"
+                : "Use original text";
         restore.addEventListener("click", () => restorePageEditorField(field));
         actions.appendChild(restore);
         wrapper.appendChild(actions);
@@ -198,9 +204,163 @@ function renderPageEditorFields() {
     });
 }
 
+function parseFounderProfileLinks(value) {
+    if (Array.isArray(value)) return value;
+    try {
+        const parsed = JSON.parse(String(value || "[]"));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function getLegacyFounderProfileLinks() {
+    const legacyFields = [
+        ["founder_linkedin_url", "LinkedIn"],
+        ["founder_github_url", "GitHub"],
+        ["founder_instagram_url", "Instagram"]
+    ];
+    const links = legacyFields.map(([key, label]) => ({
+        label,
+        url: pageEditorRecords.get(key)?.field_value || ""
+    }));
+
+    const otherUrl = pageEditorRecords.get("founder_other_profile_url")?.field_value || "";
+    if (otherUrl) {
+        links.push({
+            label: pageEditorRecords.get("founder_other_profile_label")?.field_value || "Other profile",
+            url: otherUrl
+        });
+    }
+
+    return links.filter(link => String(link.url || "").trim());
+}
+
+function renderFounderProfileLinksEditor(wrapper, field, storedValue) {
+    const record = pageEditorRecords.get(field.key);
+    const initialLinks = record
+        ? parseFounderProfileLinks(storedValue)
+        : getLegacyFounderProfileLinks();
+
+    const manager = document.createElement("div");
+    manager.className = "founder-links-manager";
+    manager.dataset.pageFieldKey = field.key;
+    manager.dataset.pageFieldType = "link-list";
+
+    const rows = document.createElement("div");
+    rows.className = "founder-links-rows";
+    manager.appendChild(rows);
+
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "small-action-button founder-link-add";
+    addButton.textContent = "+ Add link";
+    addButton.addEventListener("click", () => addFounderProfileLinkRow(rows, {}, true));
+    manager.appendChild(addButton);
+
+    const hint = document.createElement("p");
+    hint.className = "page-editor-hint";
+    hint.textContent = "Add as many public profiles, portfolios, or personal websites as you need. Each link needs a display label and an HTTPS URL. Blank links are ignored.";
+    manager.appendChild(hint);
+
+    initialLinks.forEach(link => addFounderProfileLinkRow(rows, link, false));
+    wrapper.appendChild(manager);
+}
+
+function addFounderProfileLinkRow(container, link = {}, focusLabel = false) {
+    const row = document.createElement("div");
+    row.className = "founder-link-editor-row";
+
+    const labelWrap = document.createElement("div");
+    labelWrap.className = "founder-link-editor-control";
+    const label = document.createElement("label");
+    label.textContent = "Link label";
+    const labelInput = document.createElement("input");
+    labelInput.type = "text";
+    labelInput.maxLength = 60;
+    labelInput.placeholder = "e.g. LinkedIn, Portfolio, GitHub";
+    labelInput.className = "founder-link-label-input";
+    labelInput.value = String(link.label || "");
+    labelInput.setAttribute("aria-label", "Public profile link label");
+    labelWrap.append(label, labelInput);
+
+    const urlWrap = document.createElement("div");
+    urlWrap.className = "founder-link-editor-control";
+    const urlLabel = document.createElement("label");
+    urlLabel.textContent = "Link URL";
+    const urlInput = document.createElement("input");
+    urlInput.type = "url";
+    urlInput.placeholder = "https://example.com/your-profile";
+    urlInput.className = "founder-link-url-input";
+    urlInput.value = String(link.url || "");
+    urlInput.setAttribute("aria-label", "Public profile link URL");
+    urlWrap.append(urlLabel, urlInput);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "small-action-button founder-link-remove";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", "Remove this profile link");
+    removeButton.addEventListener("click", () => row.remove());
+
+    row.append(labelWrap, urlWrap, removeButton);
+    container.appendChild(row);
+    if (focusLabel) labelInput.focus();
+}
+
+function serializeFounderProfileLinks(manager) {
+    const rows = Array.from(manager.querySelectorAll(".founder-link-editor-row"));
+    const links = [];
+
+    rows.forEach((row, index) => {
+        const labelInput = row.querySelector(".founder-link-label-input");
+        const urlInput = row.querySelector(".founder-link-url-input");
+        const label = String(labelInput?.value || "").trim();
+        const rawUrl = String(urlInput?.value || "").trim();
+
+        if (!label && !rawUrl) return;
+        if (!label || !rawUrl) {
+            throw new Error(`Profile link ${index + 1} needs both a label and a URL.`);
+        }
+
+        const candidate = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+        let parsed;
+        try {
+            parsed = new URL(candidate);
+        } catch {
+            throw new Error(`Profile link ${index + 1} has an invalid URL.`);
+        }
+        if (parsed.protocol !== "https:" || !parsed.hostname.includes(".")) {
+            throw new Error(`Profile link ${index + 1} must use a valid HTTPS URL.`);
+        }
+
+        links.push({ label: label.slice(0, 60), url: parsed.href });
+    });
+
+    return JSON.stringify(links);
+}
+
 async function restorePageEditorField(field) {
     if (!selectedPageSchema || pageEditorSaving) return;
     const record = pageEditorRecords.get(field.key);
+
+    if (field.type === "link-list") {
+        if (record) {
+            const { error } = await supabaseClient
+                .from("site_page_content")
+                .delete()
+                .eq("page_key", selectedPageSchema.key)
+                .eq("field_key", field.key);
+            if (error) {
+                setContentStatus(`Could not restore ${field.label}: ${error.message}`, "error");
+                return;
+            }
+            pageEditorRecords.delete(field.key);
+        }
+        renderPageEditorFields();
+        setContentStatus(`${field.label} restored. Existing legacy profile links, if any, are shown again.`, "success");
+        return;
+    }
 
     if (record) {
         const { error } = await supabaseClient
@@ -254,6 +414,43 @@ async function savePageEditor(event) {
             if (!control) continue;
 
             const oldRecord = pageEditorRecords.get(field.key);
+
+            if (field.type === "link-list") {
+                // Persist an explicit empty array too, so removing every link stays removed
+                // instead of falling back to any older fixed LinkedIn/GitHub fields.
+                const value = serializeFounderProfileLinks(control);
+                const { data, error } = await supabaseClient
+                    .from("site_page_content")
+                    .upsert({
+                        page_key: schemaBeingSaved.key,
+                        field_key: field.key,
+                        field_value: value,
+                        field_type: "text",
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: "page_key,field_key" })
+                    .select("page_key,field_key,field_value,field_type")
+                    .single();
+                if (error) throw error;
+                pageEditorRecords.set(field.key, data);
+
+                // Remove the old fixed link fields now that the flexible list is authoritative.
+                const legacyKeys = [
+                    "founder_linkedin_url",
+                    "founder_github_url",
+                    "founder_instagram_url",
+                    "founder_other_profile_label",
+                    "founder_other_profile_url"
+                ];
+                const { error: legacyDeleteError } = await supabaseClient
+                    .from("site_page_content")
+                    .delete()
+                    .eq("page_key", "about")
+                    .in("field_key", legacyKeys);
+                if (legacyDeleteError) throw legacyDeleteError;
+                legacyKeys.forEach(key => pageEditorRecords.delete(key));
+                savedCount++;
+                continue;
+            }
 
             if (field.type === "image") {
                 const file = control.files?.[0];

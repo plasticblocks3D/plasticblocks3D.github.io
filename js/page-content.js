@@ -38,7 +38,7 @@ async function loadEditablePageContent() {
         (data || []).forEach(applyPageContentRecord);
         if (pageKey === "home" || pageKey === "about") {
             updateFounderStructuredData(data || []);
-            updateFounderProfileLinks();
+            updateFounderProfileLinks(data || []);
         }
     } catch (error) {
         console.warn("Could not load editable page content:", error);
@@ -47,6 +47,9 @@ async function loadEditablePageContent() {
 
 function applyPageContentRecord(record) {
     if (!record || typeof record.field_value !== "string") return;
+
+    // This field is rendered as labelled anchor elements below, not as page text.
+    if (record.field_key === "founder_profile_links") return;
 
     if (record.field_key === "seo_description") {
         const description = record.field_value.trim();
@@ -142,12 +145,9 @@ function updateFounderStructuredData(records) {
     const values = getFounderValues(records);
     const personId = "https://plasticblocks3d.com/#founder";
     const organizationId = "https://plasticblocks3d.com/#organization";
-    const sameAs = [
-        values.founder_linkedin_url,
-        values.founder_github_url,
-        values.founder_instagram_url,
-        values.founder_other_profile_url
-    ].map(getSafeExternalProfileUrl).filter(Boolean);
+    const sameAs = getFounderProfileLinks(records)
+        .map(link => getSafeExternalProfileUrl(link.url))
+        .filter(Boolean);
     const imageUrl = values.founder_image ? getSafePageImageUrl(values.founder_image) : null;
 
     const person = {
@@ -185,11 +185,57 @@ function updateFounderStructuredData(records) {
     });
 }
 
-function updateFounderProfileLinks() {
+function getFounderProfileLinks(records) {
+    const rows = records || [];
+    const dynamicRecord = rows.find(record =>
+        record?.page_key === "about" && record.field_key === "founder_profile_links"
+    );
+
+    // A saved list (including an empty list) takes precedence over legacy fixed fields.
+    if (dynamicRecord) {
+        try {
+            const parsed = JSON.parse(dynamicRecord.field_value || "[]");
+            if (!Array.isArray(parsed)) return [];
+            return parsed.map(item => ({
+                label: String(item?.label || "").trim(),
+                url: String(item?.url || "").trim()
+            })).filter(item => item.label && getSafeExternalProfileUrl(item.url));
+        } catch (error) {
+            console.warn("Could not parse founder profile links:", error);
+            return [];
+        }
+    }
+
+    // Backward compatibility for fixed profile fields saved by the previous editor.
+    const values = getFounderValues(rows);
+    return [
+        { label: "LinkedIn", url: values.founder_linkedin_url },
+        { label: "GitHub", url: values.founder_github_url },
+        { label: "Instagram", url: values.founder_instagram_url },
+        { label: values.founder_other_profile_label || "Other profile", url: values.founder_other_profile_url }
+    ].filter(item => item.url && getSafeExternalProfileUrl(item.url));
+}
+
+function updateFounderProfileLinks(records) {
     const linksContainer = document.querySelector("[data-founder-profile-links]");
     if (!linksContainer) return;
-    const visibleLinks = linksContainer.querySelectorAll("a[data-founder-url-key]:not([hidden])");
-    linksContainer.hidden = visibleLinks.length === 0;
+
+    linksContainer.replaceChildren();
+    const links = getFounderProfileLinks(records);
+
+    links.forEach(item => {
+        const safeUrl = getSafeExternalProfileUrl(item.url);
+        if (!safeUrl) return;
+
+        const anchor = document.createElement("a");
+        anchor.href = safeUrl;
+        anchor.textContent = item.label;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        linksContainer.appendChild(anchor);
+    });
+
+    linksContainer.hidden = linksContainer.childElementCount === 0;
 }
 
 function getSafeExternalProfileUrl(value) {

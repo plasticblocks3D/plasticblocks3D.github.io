@@ -7265,3 +7265,85 @@ div[hidden] {
     .founder-profile-image-wrap { flex-basis: auto; width: min(100%, 220px); }
     .founder-profile-image { aspect-ratio: 1 / 1; }
 }
+
+
+/* Editable, repeatable Founder profile links in the admin Page Editor */
+.founder-links-manager {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.founder-links-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.founder-link-editor-row {
+    display: grid;
+    grid-template-columns: minmax(150px, .8fr) minmax(220px, 1.2fr) auto;
+    align-items: end;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+}
+
+.founder-link-editor-control {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.founder-link-editor-control label {
+    color: #cbd9e9;
+    font-size: .83rem;
+    font-weight: 700;
+}
+
+.founder-link-editor-control input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 8px;
+    background: #0b1320;
+    color: #f8fafc;
+    font: inherit;
+}
+
+.founder-link-editor-control input:focus {
+    outline: none;
+    border-color: #398ff0;
+    box-shadow: 0 0 0 3px rgba(47,140,255,.12);
+}
+
+.founder-link-add {
+    align-self: flex-start;
+}
+
+.founder-link-remove {
+    border-color: rgba(239,68,68,.4);
+    color: #fecaca;
+    white-space: nowrap;
+}
+
+.founder-link-remove:hover {
+    background: rgba(127,29,29,.28);
+}
+
+@media (max-width: 760px) {
+    .founder-link-editor-row {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .founder-link-remove {
+        justify-self: start;
+    }
+}

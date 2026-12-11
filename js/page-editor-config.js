@@ -153,11 +153,7 @@ window.PAGE_EDITOR_SCHEMAS = [
       { key: "founder_bio", label: "Founder biography", group: "Founder & owner profile", type: "textarea", default: "Joshua Brown is the founder and owner of PlasticBlocks3D. He works on custom CAD design, practical problem-solving, prototyping, and 3D printing, with a focus on turning ideas and replacement-part needs into useful physical objects." },
       { key: "founder_image", label: "Founder portrait (optional)", group: "Founder photo", type: "image", default: "" },
       { key: "founder_image_alt", label: "Founder portrait description (alt text)", group: "Founder photo", type: "text", default: "Portrait of Joshua Brown, founder and owner of PlasticBlocks3D." },
-      { key: "founder_linkedin_url", label: "LinkedIn profile URL", group: "Public profile links (optional)", type: "url", default: "" },
-      { key: "founder_github_url", label: "GitHub profile URL", group: "Public profile links (optional)", type: "url", default: "" },
-      { key: "founder_instagram_url", label: "Instagram profile URL", group: "Public profile links (optional)", type: "url", default: "" },
-      { key: "founder_other_profile_label", label: "Other profile link label", group: "Public profile links (optional)", type: "text", default: "Other profile" },
-      { key: "founder_other_profile_url", label: "Other public profile URL", group: "Public profile links (optional)", type: "url", default: "" }
+      { key: "founder_profile_links", label: "Founder links", group: "Public profile links (optional)", type: "link-list", default: "[]" }
     ]
   },
   {
