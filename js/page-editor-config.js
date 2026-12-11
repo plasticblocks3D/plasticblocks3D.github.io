@@ -147,7 +147,17 @@ window.PAGE_EDITOR_SCHEMAS = [
       { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "Built by a maker who enjoys turning ideas into real objects." },
       { key: "about_business_overview_1", label: "Business overview — paragraph 1", group: "Business overview", type: "textarea", default: "PlasticBlocks3D is a maker-led custom 3D design and printing service offering custom CAD design, 3D printing, replacement parts, prototype development, creative one-of-a-kind projects, and design improvements." },
       { key: "about_business_overview_2", label: "Business overview — paragraph 2", group: "Business overview", type: "textarea", default: "Projects can begin with an idea, sketch, existing component, measurements, photographs, or a customer-supplied 3D model. The goal is to turn those starting points into useful physical parts and prototypes through thoughtful design and 3D printing." },
-      { key: "about_business_overview_3", label: "Business overview — paragraph 3", group: "Business overview", type: "textarea", default: "To get started, send a project request with the details you have available. PlasticBlocks3D can review the idea and follow up about the next steps." }
+      { key: "about_business_overview_3", label: "Business overview — paragraph 3", group: "Business overview", type: "textarea", default: "To get started, send a project request with the details you have available. PlasticBlocks3D can review the idea and follow up about the next steps." },
+      { key: "founder_public_name", label: "Founder name (public display name)", group: "Founder & owner profile", type: "text", default: "Joshua Brown" },
+      { key: "founder_title", label: "Founder title", group: "Founder & owner profile", type: "text", default: "Founder & Owner" },
+      { key: "founder_bio", label: "Founder biography", group: "Founder & owner profile", type: "textarea", default: "Joshua Brown is the founder and owner of PlasticBlocks3D. He works on custom CAD design, practical problem-solving, prototyping, and 3D printing, with a focus on turning ideas and replacement-part needs into useful physical objects." },
+      { key: "founder_image", label: "Founder portrait (optional)", group: "Founder photo", type: "image", default: "" },
+      { key: "founder_image_alt", label: "Founder portrait description (alt text)", group: "Founder photo", type: "text", default: "Portrait of Joshua Brown, founder and owner of PlasticBlocks3D." },
+      { key: "founder_linkedin_url", label: "LinkedIn profile URL", group: "Public profile links (optional)", type: "url", default: "" },
+      { key: "founder_github_url", label: "GitHub profile URL", group: "Public profile links (optional)", type: "url", default: "" },
+      { key: "founder_instagram_url", label: "Instagram profile URL", group: "Public profile links (optional)", type: "url", default: "" },
+      { key: "founder_other_profile_label", label: "Other profile link label", group: "Public profile links (optional)", type: "text", default: "Other profile" },
+      { key: "founder_other_profile_url", label: "Other public profile URL", group: "Public profile links (optional)", type: "url", default: "" }
     ]
   },
   {

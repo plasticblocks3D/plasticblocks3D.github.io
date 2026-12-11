@@ -167,7 +167,7 @@ function renderPageEditorFields() {
 
             const hint = document.createElement("p");
             hint.className = "page-editor-hint";
-            hint.textContent = record ? "A custom image is active. Upload a replacement or restore the original image." : "The original website image is currently in use.";
+            hint.textContent = record ? "A custom image is active. Upload a replacement or restore the original image." : (field.default ? "The original website image is currently in use." : "No image is currently published. Upload a portrait to add one to the public About page.");
             wrapper.appendChild(hint);
         } else {
             let input;
@@ -176,7 +176,7 @@ function renderPageEditorFields() {
                 input.rows = 4;
             } else {
                 input = document.createElement("input");
-                input.type = field.type === "email" ? "email" : "text";
+                input.type = ["email", "url"].includes(field.type) ? field.type : "text";
             }
             input.id = `pageField-${field.key}`;
             input.value = value;
