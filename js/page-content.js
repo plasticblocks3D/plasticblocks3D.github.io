@@ -27,6 +27,29 @@ async function loadEditablePageContent() {
 function applyPageContentRecord(record) {
     if (!record || typeof record.field_value !== "string") return;
 
+    if (record.field_key === "seo_description") {
+        const description = record.field_value.trim();
+        if (!description) return;
+
+        const metaTargets = [
+            ['meta[name="description"]', "description"],
+            ['meta[property="og:description"]', "og:description"],
+            ['meta[name="twitter:description"]', "twitter:description"]
+        ];
+
+        metaTargets.forEach(([selector, key]) => {
+            let meta = document.head.querySelector(selector);
+            if (!meta) {
+                meta = document.createElement("meta");
+                if (key.startsWith("og:")) meta.setAttribute("property", key);
+                else meta.setAttribute("name", key);
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute("content", description);
+        });
+        return;
+    }
+
     if (record.field_type === "image") {
         const safeUrl = getSafePageImageUrl(record.field_value);
         if (!safeUrl) return;
@@ -64,6 +87,10 @@ function applyPageContentRecord(record) {
 
         if (element.tagName === "TITLE") {
             document.title = record.field_value;
+            // Keep search/social previews consistent with the editable browser title.
+            document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(meta => {
+                meta.setAttribute("content", record.field_value);
+            });
         }
     });
 

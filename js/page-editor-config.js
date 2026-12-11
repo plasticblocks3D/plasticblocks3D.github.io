@@ -22,7 +22,8 @@ window.PAGE_EDITOR_SCHEMAS = [
     description: "Edit the homepage hero, service summaries, and closing call-to-action. Featured projects update automatically with the four newest images from Works / Projects.",
     previewHref: "../index.html",
     fields: [
-      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "PlasticBlocks3D | Custom 3D Design & Printing" },
+      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "PlasticBlocks3D | Custom 3D Design, CAD & 3D Printing" },
+      { key: "seo_description", label: "Search description (meta description)", group: "Page settings", type: "textarea", default: "PlasticBlocks3D offers custom CAD design, 3D printing, replacement parts, functional prototypes, and one-of-a-kind creations. Share an idea, sketch, or 3D model to request a project quote." },
       { key: "hero_eyebrow", label: "Hero eyebrow", group: "Hero", type: "text", default: "CUSTOM DESIGN • CAD • 3D PRINTING" },
       { key: "hero_heading", label: "Hero heading", group: "Hero", type: "textarea", default: "Turning Ideas Into\nReality" },
       { key: "hero_description", label: "Hero description", group: "Hero", type: "textarea", default: "Custom-designed parts, prototypes, replacements, and creative projects built one layer at a time." },
@@ -50,7 +51,8 @@ window.PAGE_EDITOR_SCHEMAS = [
     description: "Edit the Services page introduction, all six service cards, and its closing call-to-action.",
     previewHref: "services.html",
     fields: [
-      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Services | PlasticBlocks3D" },
+      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Custom 3D Printing & CAD Design Services | PlasticBlocks3D" },
+      { key: "seo_description", label: "Search description (meta description)", group: "Page settings", type: "textarea", default: "Explore PlasticBlocks3D services: custom CAD design, 3D printing, replacement parts, prototype development, creative projects, and design improvements." },
       { key: "eyebrow", label: "Small section label", group: "Page header", type: "text", default: "SERVICES" },
       { key: "page_heading", label: "Page heading", group: "Page header", type: "text", default: "Things I Can Help Build" },
       { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "From custom designs to replacement parts,\nI help turn ideas into real objects." },
@@ -77,7 +79,8 @@ window.PAGE_EDITOR_SCHEMAS = [
     description: "Edit the Works page introduction and closing call-to-action. Add, remove, publish, and photograph individual projects in the Works / Projects tab.",
     previewHref: "gallery.html",
     fields: [
-      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Gallery | PlasticBlocks3D" },
+      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "3D Printing Projects & Prototypes | PlasticBlocks3D" },
+      { key: "seo_description", label: "Search description (meta description)", group: "Page settings", type: "textarea", default: "View PlasticBlocks3D project examples, including custom 3D printed creations, functional prototypes, and replacement parts." },
       { key: "eyebrow", label: "Small section label", group: "Page header", type: "text", default: "OUR WORK" },
       { key: "page_heading", label: "Page heading", group: "Page header", type: "text", default: "Selected Projects" },
       { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "A collection of custom designs, prototypes, and finished projects." },
@@ -92,7 +95,8 @@ window.PAGE_EDITOR_SCHEMAS = [
     description: "Edit the introduction, callout cards, form headings, labels, button text, and helper copy. Form field IDs and submission behavior remain unchanged.",
     previewHref: "quote.html",
     fields: [
-      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Request Quote | PlasticBlocks3D" },
+      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Request a Custom 3D Printing Quote | PlasticBlocks3D" },
+      { key: "seo_description", label: "Search description (meta description)", group: "Page settings", type: "textarea", default: "Request a custom 3D design or printing quote from PlasticBlocks3D. Share your idea, measurements, photos, drawings, or existing 3D model." },
       { key: "eyebrow", label: "Small section label", group: "Page header", type: "text", default: "REQUEST A PROJECT" },
       { key: "page_heading", label: "Page heading", group: "Page header", type: "text", default: "Let's Build Something Together" },
       { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "Have an idea, broken part, design concept, or custom project?\nTell me what you need and I will help figure out the best solution." },
@@ -137,9 +141,13 @@ window.PAGE_EDITOR_SCHEMAS = [
     description: "Edit the page heading and introduction here. Manage the About story sections, their order, and their images in the About Page Sections tab.",
     previewHref: "about.html",
     fields: [
-      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "About | PlasticBlocks3D" },
+      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "About PlasticBlocks3D | Custom 3D Design & 3D Printing" },
+      { key: "seo_description", label: "Search description (meta description)", group: "Page settings", type: "textarea", default: "Learn about PlasticBlocks3D, a maker-led custom design and 3D printing service focused on useful parts, replacement components, prototypes, and original creations." },
       { key: "page_heading", label: "Page heading", group: "Page header", type: "text", default: "About PlasticBlocks3D" },
-      { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "Built by a maker who enjoys turning ideas into real objects." }
+      { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "Built by a maker who enjoys turning ideas into real objects." },
+      { key: "about_business_overview_1", label: "Business overview — paragraph 1", group: "Business overview", type: "textarea", default: "PlasticBlocks3D is a maker-led custom 3D design and printing service offering custom CAD design, 3D printing, replacement parts, prototype development, creative one-of-a-kind projects, and design improvements." },
+      { key: "about_business_overview_2", label: "Business overview — paragraph 2", group: "Business overview", type: "textarea", default: "Projects can begin with an idea, sketch, existing component, measurements, photographs, or a customer-supplied 3D model. The goal is to turn those starting points into useful physical parts and prototypes through thoughtful design and 3D printing." },
+      { key: "about_business_overview_3", label: "Business overview — paragraph 3", group: "Business overview", type: "textarea", default: "To get started, send a project request with the details you have available. PlasticBlocks3D can review the idea and follow up about the next steps." }
     ]
   },
   {
@@ -148,7 +156,8 @@ window.PAGE_EDITOR_SCHEMAS = [
     description: "Edit the contact introduction, information cards, contact email, and checklist.",
     previewHref: "contact.html",
     fields: [
-      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Contact | PlasticBlocks3D" },
+      { key: "browser_title", label: "Browser / search title", group: "Page settings", type: "text", default: "Contact PlasticBlocks3D | Custom 3D Design & Printing" },
+      { key: "seo_description", label: "Search description (meta description)", group: "Page settings", type: "textarea", default: "Contact PlasticBlocks3D with questions about custom CAD design, 3D printing, replacement components, prototype development, or a project idea." },
       { key: "eyebrow", label: "Small section label", group: "Page header", type: "text", default: "GET IN TOUCH" },
       { key: "page_heading", label: "Page heading", group: "Page header", type: "text", default: "Contact PlasticBlocks3D" },
       { key: "page_intro", label: "Page introduction", group: "Page header", type: "textarea", default: "Have a question about a project, material, design idea,\nor custom creation?\nI would be happy to hear from you." },

@@ -25,7 +25,7 @@ async function loadWorkDetail() {
         return;
     }
 
-    document.title = `${project.title} | PlasticBlocks3D`;
+    updateProjectSeo(project, slug);
     container.replaceChildren();
 
     const heading = document.createElement("div");
@@ -122,4 +122,61 @@ function showWorkError(container, message) {
     error.className = "work-loading work-error";
     error.textContent = message;
     container.appendChild(error);
+}
+
+
+function updateProjectSeo(project, slug) {
+    const title = `${project.title || "Project"} | PlasticBlocks3D`;
+    const summarySource = project.summary || project.description ||
+        "View this project from PlasticBlocks3D's portfolio of custom 3D design and printing work.";
+    const description = String(summarySource).replace(/\s+/g, " ").trim().slice(0, 300);
+    const canonicalUrl = new URL(window.location.pathname, window.location.origin);
+    canonicalUrl.searchParams.set("slug", project.slug || slug);
+
+    document.title = title;
+
+    function setMeta(selector, attribute, value, createName, createProperty) {
+        let element = document.head.querySelector(selector);
+        if (!element) {
+            element = document.createElement("meta");
+            if (createName) element.setAttribute("name", createName);
+            if (createProperty) element.setAttribute("property", createProperty);
+            document.head.appendChild(element);
+        }
+        element.setAttribute(attribute, value);
+    }
+
+    setMeta('meta[name="description"]', "content", description, "description");
+    setMeta('meta[property="og:title"]', "content", title, null, "og:title");
+    setMeta('meta[property="og:description"]', "content", description, null, "og:description");
+    setMeta('meta[property="og:url"]', "content", canonicalUrl.toString(), null, "og:url");
+    setMeta('meta[name="twitter:title"]', "content", title, "twitter:title");
+    setMeta('meta[name="twitter:description"]', "content", description, "twitter:description");
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl.toString();
+
+    const schema = {
+        "@context": "https://schema.org",
+        "@type": "CreativeWork",
+        "name": project.title || "PlasticBlocks3D project",
+        "description": description,
+        "url": canonicalUrl.toString(),
+        "creator": { "@id": "https://plasticblocks3d.com/#organization" }
+    };
+    if (project.cover_image_url) schema.image = project.cover_image_url;
+
+    let schemaElement = document.getElementById("project-structured-data");
+    if (!schemaElement) {
+        schemaElement = document.createElement("script");
+        schemaElement.type = "application/ld+json";
+        schemaElement.id = "project-structured-data";
+        document.head.appendChild(schemaElement);
+    }
+    schemaElement.textContent = JSON.stringify(schema);
 }

@@ -1,0 +1,37 @@
+# PlasticBlocks3D
+
+> PlasticBlocks3D is a maker-led custom 3D design and printing service offering custom CAD design, 3D printing, replacement parts, prototype development, creative one-of-a-kind projects, and design improvements.
+
+PlasticBlocks3D is a maker-led custom 3D design and printing service. The business website describes the following services:
+
+- Custom CAD design from ideas, sketches, or existing objects.
+- Custom 3D printing from customer-supplied models.
+- Replacement parts, including recreation or improvement of hard-to-find components.
+- Functional prototype development.
+- Creative, one-of-a-kind projects.
+- Design modifications and improvements.
+
+## Official website
+
+- https://plasticblocks3d.com/
+
+## Main pages
+
+- [Home](https://plasticblocks3d.com/): Overview of PlasticBlocks3D and featured projects.
+- [About](https://plasticblocks3d.com/pages/about.html): Business description and approach.
+- [Services](https://plasticblocks3d.com/pages/services.html): Service descriptions.
+- [Gallery](https://plasticblocks3d.com/pages/gallery.html): Project examples and portfolio.
+- [Request a quote](https://plasticblocks3d.com/pages/quote.html): Submit a project idea, description, measurements, images, drawings, or 3D model files.
+- [Contact](https://plasticblocks3d.com/pages/contact.html): Contact information and ways to start a project.
+
+## Contact
+
+- Email: quotes@plasticblocks3d.com
+- Contact page: https://plasticblocks3d.com/pages/contact.html
+
+## Business information notes
+
+- The public website presents PlasticBlocks3D as a maker-led service.
+- No public street address, storefront, phone number, or defined service radius is stated here. Do not infer one.
+- Project pricing and feasibility are determined through individual quote requests; do not invent fixed prices or guarantees.
+- For current services and project examples, use the official pages linked above.
