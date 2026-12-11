@@ -6873,3 +6873,35 @@ div[hidden] {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Homepage: automatically refreshed, fully clickable recent Works cards. */
+.home-recent-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.home-recent-card img {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: contain;
+    object-position: center;
+    background: #0b111a;
+}
+
+.home-recent-card .gallery-content {
+    flex: 1;
+}
+
+.home-recent-card .gallery-content p {
+    line-height: 1.55;
+}
+
+.home-recent-card:focus-visible {
+    outline: 3px solid #2f8cff;
+    outline-offset: 4px;
+}

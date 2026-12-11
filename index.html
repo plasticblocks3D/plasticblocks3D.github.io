@@ -121,34 +121,40 @@ with custom solutions.
 <h2 data-page-content="home_featured_heading">
 Featured Projects
 </h2>
-<div class="gallery-grid">
-<div class="gallery-card">
-<img alt="Featured Project" data-page-image="home_featured_1_image" data-page-image-alt="home_featured_1_image_alt" src="images/projects/project1.png"/>
-<h3 data-page-content="home_featured_1_heading">
-Custom Creation
-</h3>
-<p data-page-content="home_featured_1_text">
-A unique design built from an idea.
-</p>
+<div class="gallery-grid home-recent-grid" id="homeRecentWorkGrid" aria-live="polite">
+<!-- These clickable cards are a fallback while the live Works gallery loads. -->
+<a class="gallery-card gallery-card-link home-recent-card" href="pages/work.html?slug=custom-project" aria-label="View Custom Project">
+<img alt="Custom 3D printed project" src="images/projects/project1.png" loading="lazy"/>
+<div class="gallery-content">
+<h3>Custom Project</h3>
+<p>A custom-designed and 3D printed creation.</p>
+<span class="gallery-view-link">View Project →</span>
 </div>
-<div class="gallery-card">
-<img alt="Featured Project" data-page-image="home_featured_2_image" data-page-image-alt="home_featured_2_image_alt" src="images/projects/project2.png"/>
-<h3 data-page-content="home_featured_2_heading">
-Prototype Design
-</h3>
-<p data-page-content="home_featured_2_text">
-Testing ideas before final production.
-</p>
+</a>
+<a class="gallery-card gallery-card-link home-recent-card" href="pages/work.html?slug=prototype-design" aria-label="View Prototype Design">
+<img alt="Prototype design" src="images/projects/project2.png" loading="lazy"/>
+<div class="gallery-content">
+<h3>Prototype Design</h3>
+<p>Turning ideas into functional objects.</p>
+<span class="gallery-view-link">View Project →</span>
 </div>
-<div class="gallery-card">
-<img alt="Featured Project" data-page-image="home_featured_3_image" data-page-image-alt="home_featured_3_image_alt" src="images/projects/project3.png"/>
-<h3 data-page-content="home_featured_3_heading">
-Replacement Part
-</h3>
-<p data-page-content="home_featured_3_text">
-A custom solution for a difficult problem.
-</p>
+</a>
+<a class="gallery-card gallery-card-link home-recent-card" href="pages/work.html?slug=replacement-part" aria-label="View Replacement Part">
+<img alt="Replacement part" src="images/projects/project3.png" loading="lazy"/>
+<div class="gallery-content">
+<h3>Replacement Part</h3>
+<p>A custom solution for a hard-to-find part.</p>
+<span class="gallery-view-link">View Project →</span>
 </div>
+</a>
+<a class="gallery-card gallery-card-link home-recent-card" href="pages/work.html?slug=creative-creation" aria-label="View Creative Creation">
+<img alt="Creative 3D printed creation" src="images/projects/project4.png" loading="lazy"/>
+<div class="gallery-content">
+<h3>Creative Creation</h3>
+<p>Unique designs built from imagination.</p>
+<span class="gallery-view-link">View Project →</span>
+</div>
+</a>
 </div>
 <br/>
 <a class="primary" data-page-content="home_featured_button" href="pages/gallery.html">
@@ -254,6 +260,7 @@ Project Updates
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script><script src="js/page-content.js"></script>
 <script src="js/tracking.js"></script>
+<script src="js/home-recent-work.js"></script>
 <script src="js/script.js"></script>
 </body>
 </html>
