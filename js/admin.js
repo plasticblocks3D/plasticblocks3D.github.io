@@ -7,6 +7,8 @@ let allQuotes = [];
 
 let selectedQuote = null;
 
+let quoteMutationInProgress = false;
+
 let visitorChart = null;
 
 
@@ -651,6 +653,40 @@ function statusOptions(current){
 
 
 // =============================
+// CUSTOMER STATUS EMAIL
+// =============================
+
+// Calls the protected Supabase Edge Function after a real status change.
+// The function verifies the signed-in site administrator and reads the
+// customer details from quote_requests on the server before sending via Resend.
+async function sendCustomerStatusEmail(quoteRequestId, oldStatus, newStatus){
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "quote-status-email",
+        {
+            body: {
+                quote_request_id: quoteRequestId,
+                old_status: oldStatus,
+                new_status: newStatus
+            }
+        }
+    );
+
+    if(error){
+        throw new Error(error.message || "The status notification could not be sent.");
+    }
+
+    if(data && data.error){
+        throw new Error(data.error);
+    }
+
+    return data;
+
+}
+
+
+
+// =============================
 // SAVE EVERYTHING
 // =============================
 
@@ -660,6 +696,11 @@ window.saveQuote=async()=>{
 
 if(!selectedQuote)
 return;
+
+if(quoteMutationInProgress) return;
+quoteMutationInProgress = true;
+
+try{
 
 
 
@@ -750,75 +791,38 @@ return;
 
 
 // =============================
-// SAVE STATUS HISTORY
-// =============================
+// SAVE STATUS HISTORY AND NOTIFY THE CUSTOMER
+// ============================================
 
+let saveNotice = "";
 
 if(oldStatus !== newStatus){
 
+    const { error: historyError } = await supabaseClient
+        .from("quote_history")
+        .insert([{
+            quote_id: selectedQuote.quote_id,
+            old_status: oldStatus,
+            new_status: newStatus
+        }]);
 
+    if(historyError){
+        console.error("History error:", historyError);
+        saveNotice += "\nThe status was updated, but its timeline entry could not be saved.";
+    }
 
-const {
-
-error:historyError
-
-}=
-
-
-await supabaseClient
-
-.from("quote_history")
-
-.insert([{
-
-
-quote_id:
-
-selectedQuote.quote_id,
-
-
-old_status:
-
-oldStatus,
-
-
-new_status:
-
-newStatus
-
-
-}]);
-
-
-
-
-if(historyError){
-
-console.error(
-"History error:",
-historyError
-);
-
+    // Price or notes edits alone never trigger an email.
+    try{
+        await sendCustomerStatusEmail(selectedQuote.id, oldStatus, newStatus);
+        saveNotice += "\nThe customer has been notified by email.";
+    }catch(emailError){
+        console.error("Customer status email failed:", emailError);
+        saveNotice += `\nWARNING: The status was saved, but the customer email could not be sent. ${emailError.message || "Check the quote-status-email function logs."}`;
+    }
 
 }
 
-
-
-
-
-
-}
-
-
-
-
-
-
-alert(
-"Saved!"
-);
-
-
+alert("Saved!" + saveNotice);
 
 await loadQuotes();
 
@@ -826,6 +830,14 @@ await loadQuotes();
 openQuote(selectedQuote.id);
 
 
+
+
+}catch(unexpectedError){
+    console.error("Could not save quote changes:", unexpectedError);
+    alert("An unexpected error occurred while saving this request.");
+}finally{
+    quoteMutationInProgress = false;
+}
 
 }
 
@@ -840,99 +852,74 @@ openQuote(selectedQuote.id);
 
 window.archiveQuote=async()=>{
 
+    if(!selectedQuote)
+        return;
 
-if(!selectedQuote)
-return;
+    if(quoteMutationInProgress) return;
+    quoteMutationInProgress = true;
 
+    try{
 
+    const quoteRequestId = selectedQuote.id;
+    const previousStatus = selectedQuote.status;
+    const nextStatus = "Archived";
+    const statusChanged = previousStatus !== nextStatus;
 
-const {
+    const { error } = await supabaseClient
+        .from("quote_requests")
+        .update({
+            status: nextStatus,
+            updated_at: new Date()
+        })
+        .eq("id", quoteRequestId);
 
-error
+    if(error){
+        console.error(error);
+        alert("Could not archive this request.");
+        return;
+    }
 
-}=
+    let archiveNotice = "";
 
-await supabaseClient
+    if(statusChanged){
+        const { error: historyError } = await supabaseClient
+            .from("quote_history")
+            .insert([{
+                quote_id: selectedQuote.quote_id,
+                old_status: previousStatus,
+                new_status: nextStatus
+            }]);
 
-.from("quote_requests")
+        if(historyError){
+            console.error("Archive history error:", historyError);
+            archiveNotice += "\nThe archive status was saved, but the timeline entry could not be saved.";
+        }
 
-.update({
+        try{
+            await sendCustomerStatusEmail(quoteRequestId, previousStatus, nextStatus);
+            archiveNotice += "\nThe customer has been notified by email.";
+        }catch(emailError){
+            console.error("Customer archive email failed:", emailError);
+            archiveNotice += `\nWARNING: The request was archived, but the customer email could not be sent. ${emailError.message || "Check the quote-status-email function logs."}`;
+        }
+    }
 
-status:"Archived",
+    alert("Request archived." + archiveNotice);
 
-updated_at:new Date()
+    await loadQuotes();
 
-})
+    document.getElementById("detailsPanel").innerHTML = `
+        <p>Select a request.</p>
+    `;
 
-.eq(
-"id",
-selectedQuote.id
-);
-
-
-
-
-
-if(error){
-
-console.error(error);
-
-return;
-
-}
-
-
-
-
-
-
-await supabaseClient
-
-.from("quote_history")
-
-.insert([{
-
-
-quote_id:
-
-selectedQuote.quote_id,
-
-
-old_status:
-
-selectedQuote.status,
-
-
-new_status:
-
-"Archived"
-
-
-}]);
-
-
-
-
-
-
-
-await loadQuotes();
-
-
-
-document.getElementById(
-"detailsPanel"
-).innerHTML=
-
-`
-<p>Select a request.</p>
-`;
-
-
+    }catch(unexpectedError){
+        console.error("Could not archive quote request:", unexpectedError);
+        alert("An unexpected error occurred while archiving this request.");
+    }finally{
+        quoteMutationInProgress = false;
+    }
 
 };
-
-
 
 
 
