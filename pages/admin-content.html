@@ -26,7 +26,7 @@
     <div class="container">
       <p class="section-label">SITE EDITOR</p>
       <h1>Manage Website Content</h1>
-      <p class="intro-text">Edit the About page and manage the projects shown in Works / Gallery.</p>
+      <p class="intro-text">Edit public page text and images, update About sections, and manage Works projects.</p>
     </div>
   </section>
 
@@ -36,6 +36,7 @@
     <div class="content-tabs" role="tablist" aria-label="Website content sections">
       <button class="content-tab active" type="button" data-tab="about" role="tab" aria-selected="true">About Page</button>
       <button class="content-tab" type="button" data-tab="works" role="tab" aria-selected="false">Works / Projects</button>
+      <button class="content-tab" type="button" data-tab="pages" role="tab" aria-selected="false">Page Editors</button>
     </div>
 
     <section id="aboutTab" class="content-tab-panel">
@@ -155,10 +156,50 @@
         </section>
       </div>
     </section>
+
+    <section id="pagesTab" class="content-tab-panel" hidden>
+      <div class="content-panel-heading">
+        <div>
+          <h2>Public Page Editors</h2>
+          <p>Edit the words and existing images visitors see on each page. About sections and individual Works projects keep their dedicated managers.</p>
+        </div>
+      </div>
+
+      <div class="content-manager-grid page-editors-manager-grid">
+        <aside class="content-list-panel">
+          <div class="content-list-heading">
+            <h3>Pages</h3>
+          </div>
+          <div id="pageEditorList" class="content-record-list">
+            <p class="content-empty">Loading page editors...</p>
+          </div>
+        </aside>
+
+        <section class="content-editor-panel page-editor-panel">
+          <div class="page-editor-heading-row">
+            <div>
+              <h3 id="pageEditorTitle">Choose a page</h3>
+              <p id="pageEditorDescription" class="page-editor-description">Select a page on the left to edit its content.</p>
+            </div>
+            <a id="pageEditorPreview" class="button secondary" href="../index.html" target="_blank" rel="noopener" hidden>Preview Page ↗</a>
+          </div>
+
+          <form id="pageEditorForm" class="page-editor-form" hidden>
+            <div id="pageEditorFields" class="page-editor-fields"></div>
+            <div class="content-form-actions page-editor-actions">
+              <button id="savePageEditor" class="primary" type="submit">Save Page Changes</button>
+              <button id="resetPageEditor" class="danger-button" type="button">Restore All Defaults</button>
+            </div>
+            <p class="page-editor-footnote">Changes are saved to Supabase and appear on the live page. Use Preview Page to check the public result.</p>
+          </form>
+        </section>
+      </div>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>
+  <script src="../js/page-editor-config.js"></script>
   <script src="../js/admin-content.js"></script>
 </body>
 </html>

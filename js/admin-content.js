@@ -11,6 +11,9 @@ let aboutSections = [];
 let workProjects = [];
 let selectedAboutSection = null;
 let selectedWorkProject = null;
+let selectedPageSchema = null;
+let pageEditorRecords = new Map();
+let pageEditorSaving = false;
 
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -34,9 +37,322 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupContentButtons();
     setupAboutForm();
     setupWorkForm();
+    setupPageEditors();
 
     await Promise.all([loadAboutSections(), loadWorkProjects()]);
 });
+
+
+
+
+/* ==========================================================
+   PAGE EDITORS
+   Saves page-specific text and image overrides to
+   public.site_page_content. Static HTML remains the fallback.
+========================================================== */
+
+function setupPageEditors() {
+    const schemas = window.PAGE_EDITOR_SCHEMAS || [];
+    const list = document.getElementById("pageEditorList");
+    const form = document.getElementById("pageEditorForm");
+    if (!list || !form || !schemas.length) return;
+
+    renderPageEditorList();
+    form.addEventListener("submit", savePageEditor);
+    document.getElementById("resetPageEditor").addEventListener("click", resetCurrentPageEditor);
+}
+
+function renderPageEditorList() {
+    const list = document.getElementById("pageEditorList");
+    list.replaceChildren();
+
+    (window.PAGE_EDITOR_SCHEMAS || []).forEach(schema => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "content-record-button page-editor-nav-button";
+        button.classList.toggle("selected", selectedPageSchema?.key === schema.key);
+
+        const title = document.createElement("strong");
+        title.textContent = schema.title;
+        const description = document.createElement("span");
+        description.textContent = schema.description;
+        button.append(title, description);
+        button.addEventListener("click", () => selectPageEditor(schema.key));
+        list.appendChild(button);
+    });
+}
+
+async function selectPageEditor(pageKey) {
+    if (pageEditorSaving) return;
+    const schema = (window.PAGE_EDITOR_SCHEMAS || []).find(item => item.key === pageKey);
+    if (!schema) return;
+
+    selectedPageSchema = schema;
+    pageEditorRecords = new Map();
+    document.getElementById("pageEditorTitle").textContent = schema.title;
+    document.getElementById("pageEditorDescription").textContent = schema.description;
+    document.getElementById("pageEditorPreview").href = schema.previewHref || "../index.html";
+    document.getElementById("pageEditorPreview").hidden = false;
+    document.getElementById("pageEditorForm").hidden = false;
+    renderPageEditorList();
+    renderPageEditorFields();
+    setContentStatus(`Loading ${schema.title}…`);
+
+    const { data, error } = await supabaseClient
+        .from("site_page_content")
+        .select("page_key,field_key,field_value,field_type")
+        .eq("page_key", pageKey);
+
+    // Ignore a slower response if the administrator has already selected another page.
+    if (selectedPageSchema?.key !== pageKey) return;
+
+    if (error) {
+        console.error("Page content could not be loaded:", error);
+        setContentStatus(`Page editor setup is not complete: ${error.message}. Run PAGE_EDITORS_SETUP.sql in the Supabase SQL Editor, then reload this page.`, "error");
+        return;
+    }
+
+    (data || []).forEach(record => pageEditorRecords.set(record.field_key, record));
+    renderPageEditorFields();
+    setContentStatus(`${schema.title} is ready to edit.`, "success");
+}
+
+function renderPageEditorFields() {
+    if (!selectedPageSchema) return;
+
+    const container = document.getElementById("pageEditorFields");
+    container.replaceChildren();
+    let currentGroup = null;
+
+    selectedPageSchema.fields.forEach(field => {
+        if (field.group && field.group !== currentGroup) {
+            currentGroup = field.group;
+            const heading = document.createElement("h4");
+            heading.className = "page-editor-group-heading";
+            heading.textContent = currentGroup;
+            container.appendChild(heading);
+        }
+
+        const record = pageEditorRecords.get(field.key);
+        const value = record ? record.field_value : (field.default || "");
+        const wrapper = document.createElement("div");
+        wrapper.className = `page-editor-field${field.type === "image" ? " image-page-editor-field" : ""}`;
+
+        const label = document.createElement("label");
+        label.htmlFor = `pageField-${field.key}`;
+        label.textContent = field.label;
+        wrapper.appendChild(label);
+
+        if (field.type === "image") {
+            const preview = document.createElement("img");
+            preview.className = "page-editor-image-preview";
+            preview.alt = field.label;
+            preview.src = value || field.default || "";
+            preview.hidden = !preview.src;
+            wrapper.appendChild(preview);
+
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/png,image/jpeg,image/webp,image/gif";
+            input.id = `pageField-${field.key}`;
+            input.dataset.pageFieldKey = field.key;
+            input.dataset.pageFieldType = "image";
+            input.addEventListener("change", () => {
+                const file = input.files?.[0];
+                if (!file) return;
+                preview.src = URL.createObjectURL(file);
+                preview.hidden = false;
+            });
+            wrapper.appendChild(input);
+
+            const hint = document.createElement("p");
+            hint.className = "page-editor-hint";
+            hint.textContent = record ? "A custom image is active. Upload a replacement or restore the original image." : "The original website image is currently in use.";
+            wrapper.appendChild(hint);
+        } else {
+            let input;
+            if (field.type === "textarea") {
+                input = document.createElement("textarea");
+                input.rows = 4;
+            } else {
+                input = document.createElement("input");
+                input.type = field.type === "email" ? "email" : "text";
+            }
+            input.id = `pageField-${field.key}`;
+            input.value = value;
+            input.dataset.pageFieldKey = field.key;
+            input.dataset.pageFieldType = field.type || "text";
+            wrapper.appendChild(input);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "page-editor-field-actions";
+        const restore = document.createElement("button");
+        restore.type = "button";
+        restore.className = "small-action-button";
+        restore.textContent = field.type === "image" ? "Restore original image" : "Use original text";
+        restore.addEventListener("click", () => restorePageEditorField(field));
+        actions.appendChild(restore);
+        wrapper.appendChild(actions);
+        container.appendChild(wrapper);
+    });
+}
+
+async function restorePageEditorField(field) {
+    if (!selectedPageSchema || pageEditorSaving) return;
+    const record = pageEditorRecords.get(field.key);
+
+    if (record) {
+        const { error } = await supabaseClient
+            .from("site_page_content")
+            .delete()
+            .eq("page_key", selectedPageSchema.key)
+            .eq("field_key", field.key);
+        if (error) {
+            setContentStatus(`Could not restore ${field.label}: ${error.message}`, "error");
+            return;
+        }
+        if (record.field_type === "image") await removeStorageObject(record.field_value, CONTENT_BUCKET);
+        pageEditorRecords.delete(field.key);
+    }
+
+    const control = document.querySelector(`[data-page-field-key="${field.key}"]`);
+    if (control) {
+        if (field.type === "image") {
+            control.value = "";
+            const preview = control.parentElement.querySelector(".page-editor-image-preview");
+            preview.src = field.default || "";
+            preview.hidden = !preview.src;
+            const hint = control.parentElement.querySelector(".page-editor-hint");
+            if (hint) hint.textContent = "The original website image is currently in use.";
+        } else {
+            control.value = field.default || "";
+        }
+    }
+
+    setContentStatus(`${field.label} restored to its original value.`, "success");
+}
+
+async function savePageEditor(event) {
+    event.preventDefault();
+    if (!selectedPageSchema) return;
+
+    const schemaBeingSaved = selectedPageSchema;
+    const button = document.getElementById("savePageEditor");
+    pageEditorSaving = true;
+    document.querySelectorAll(".page-editor-nav-button").forEach(nav => { nav.disabled = true; });
+    document.querySelectorAll("#pageEditorFields input, #pageEditorFields textarea, #pageEditorFields button, #resetPageEditor").forEach(control => { control.disabled = true; });
+    button.disabled = true;
+    button.textContent = "Saving…";
+    setContentStatus(`Saving ${schemaBeingSaved.title}…`);
+
+    let savedCount = 0;
+    try {
+        for (const field of schemaBeingSaved.fields) {
+            const control = Array.from(document.querySelectorAll("[data-page-field-key]"))
+                .find(element => element.dataset.pageFieldKey === field.key);
+            if (!control) continue;
+
+            const oldRecord = pageEditorRecords.get(field.key);
+
+            if (field.type === "image") {
+                const file = control.files?.[0];
+                if (!file) continue;
+                validateImage(file);
+                const imageUrl = await uploadImage(file, `pages/${schemaBeingSaved.key}/${field.key}`);
+                const { data, error } = await supabaseClient
+                    .from("site_page_content")
+                    .upsert({
+                        page_key: schemaBeingSaved.key,
+                        field_key: field.key,
+                        field_value: imageUrl,
+                        field_type: "image",
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: "page_key,field_key" })
+                    .select("page_key,field_key,field_value,field_type")
+                    .single();
+                if (error) {
+                    await removeStorageObject(imageUrl, CONTENT_BUCKET);
+                    throw error;
+                }
+                if (oldRecord?.field_type === "image" && oldRecord.field_value !== imageUrl) {
+                    await removeStorageObject(oldRecord.field_value, CONTENT_BUCKET);
+                }
+                pageEditorRecords.set(field.key, data);
+                control.value = "";
+                savedCount++;
+                continue;
+            }
+
+            const value = control.value;
+            if (value === (field.default || "")) {
+                if (oldRecord) {
+                    const { error } = await supabaseClient
+                        .from("site_page_content")
+                        .delete()
+                        .eq("page_key", schemaBeingSaved.key)
+                        .eq("field_key", field.key);
+                    if (error) throw error;
+                    pageEditorRecords.delete(field.key);
+                    savedCount++;
+                }
+                continue;
+            }
+
+            const { data, error } = await supabaseClient
+                .from("site_page_content")
+                .upsert({
+                    page_key: schemaBeingSaved.key,
+                    field_key: field.key,
+                    field_value: value,
+                    field_type: "text",
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "page_key,field_key" })
+                .select("page_key,field_key,field_value,field_type")
+                .single();
+            if (error) throw error;
+            pageEditorRecords.set(field.key, data);
+            savedCount++;
+        }
+
+        renderPageEditorFields();
+        setContentStatus(savedCount ? `${schemaBeingSaved.title} saved. Refresh the public page to see the changes.` : "No changes to save.", "success");
+    } catch (error) {
+        console.error("Page editor save failed:", error);
+        setContentStatus(`Some changes may have saved, but the page editor hit an error: ${error.message}. Reload this page to check the saved content.`, "error");
+    } finally {
+        pageEditorSaving = false;
+        document.querySelectorAll(".page-editor-nav-button").forEach(nav => { nav.disabled = false; });
+        document.querySelectorAll("#pageEditorFields input, #pageEditorFields textarea, #pageEditorFields button, #resetPageEditor").forEach(control => { control.disabled = false; });
+        button.disabled = false;
+        button.textContent = "Save Page Changes";
+    }
+}
+
+async function resetCurrentPageEditor() {
+    if (!selectedPageSchema || pageEditorSaving) return;
+    const pageTitle = selectedPageSchema.title;
+    const scopeMessage = selectedPageSchema.key === "global"
+        ? "This restores shared header and footer content across every page."
+        : `This restores all editable content on the ${pageTitle} to the original website defaults.`;
+    if (!window.confirm(`${scopeMessage}\n\nContinue?`)) return;
+
+    const records = Array.from(pageEditorRecords.values());
+    const { error } = await supabaseClient
+        .from("site_page_content")
+        .delete()
+        .eq("page_key", selectedPageSchema.key);
+    if (error) {
+        setContentStatus(`Could not restore this page: ${error.message}`, "error");
+        return;
+    }
+
+    await Promise.all(records.filter(row => row.field_type === "image")
+        .map(row => removeStorageObject(row.field_value, CONTENT_BUCKET)));
+    pageEditorRecords.clear();
+    renderPageEditorFields();
+    setContentStatus(`${pageTitle} restored to its original content.`, "success");
+}
 
 
 function setContentStatus(message, kind = "info") {
@@ -60,8 +376,9 @@ function setupContentTabs() {
                 item.setAttribute("aria-selected", active ? "true" : "false");
             });
 
-            document.getElementById("aboutTab").hidden = tab !== "about";
-            document.getElementById("worksTab").hidden = tab !== "works";
+            document.querySelectorAll(".content-tab-panel").forEach(panel => {
+                panel.hidden = panel.id !== `${tab}Tab`;
+            });
             setContentStatus("");
         });
     });

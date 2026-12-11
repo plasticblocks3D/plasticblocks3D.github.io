@@ -6727,3 +6727,149 @@ div[hidden] {
 .about-card p {
     white-space: pre-line;
 }
+
+/* Public Page Editors inside the admin content manager */
+.page-editor-heading-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.page-editor-heading-row h3 {
+    margin: 0;
+    color: #fff;
+}
+
+.page-editor-description {
+    margin: 8px 0 0;
+    color: #9caec3;
+    line-height: 1.6;
+}
+
+.page-editor-form {
+    margin-top: 22px;
+}
+
+.page-editor-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.page-editor-group-heading {
+    grid-column: 1 / -1;
+    margin: 18px 0 0;
+    padding: 0 0 10px;
+    border-bottom: 1px solid rgba(255,255,255,.10);
+    color: #8fc4ff;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.08rem;
+}
+
+.page-editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 13px;
+    background: rgba(7, 15, 26, .48);
+}
+
+.page-editor-field > label {
+    color: #dce7f5;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.page-editor-field input:not([type="file"]),
+.page-editor-field textarea,
+.page-editor-field input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 9px;
+    outline: none;
+    background: #0b1320;
+    color: #f8fafc;
+    font: inherit;
+}
+
+.page-editor-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.page-editor-field input:focus,
+.page-editor-field textarea:focus {
+    border-color: #398ff0;
+    box-shadow: 0 0 0 3px rgba(47,140,255,.12);
+}
+
+.page-editor-field input[type="file"] {
+    color: #aebed0;
+}
+
+.page-editor-image-preview {
+    display: block;
+    width: 100%;
+    max-width: 430px;
+    max-height: 250px;
+    object-fit: contain;
+    object-position: left center;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 10px;
+    background: #080f19;
+}
+
+.page-editor-hint,
+.page-editor-footnote {
+    margin: 0;
+    color: #91a4ba;
+    font-size: .86rem;
+    line-height: 1.55;
+}
+
+.page-editor-field-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.page-editor-field-actions .small-action-button {
+    padding: 7px 10px;
+    font-size: .82rem;
+}
+
+.page-editor-actions {
+    margin-top: 22px;
+}
+
+.page-editor-footnote {
+    margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+    .page-editor-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .page-editor-heading-row {
+        flex-direction: column;
+    }
+
+    .page-editor-heading-row .button {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 650px) {
+    .content-tabs {
+        grid-template-columns: 1fr;
+    }
+}
