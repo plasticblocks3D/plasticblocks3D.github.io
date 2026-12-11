@@ -48,35 +48,31 @@ await loadAnalytics();
 
 async function checkAdmin(){
 
+    const { data, error } = await supabaseClient.auth.getSession();
 
-const {data,error}=
+    if(error){
+        console.error("Could not verify admin session:", error);
+        window.location.href = "login.html";
+        return false;
+    }
 
-await supabaseClient.auth.getSession();
+    if(!data.session){
+        window.location.href = "login.html";
+        return false;
+    }
 
+    // A signed-in account is not automatically an administrator. The
+    // database allow-list is the source of truth for admin access.
+    const { data: isAdmin, error: adminError } = await supabaseClient.rpc("is_site_admin");
 
+    if(adminError || isAdmin !== true){
+        console.error("This account is not authorized for the admin dashboard:", adminError);
+        alert("This account does not have administrator access. Add its Auth user ID to public.site_admins in Supabase.");
+        window.location.href = "login.html";
+        return false;
+    }
 
-if(error){
-
-console.error(error);
-
-return false;
-
-}
-
-
-
-if(!data.session){
-
-window.location.href="login.html";
-
-return false;
-
-}
-
-
-
-return true;
-
+    return true;
 
 }
 
@@ -580,7 +576,15 @@ Archive
 
 </button>
 
+<button
 
+class="danger-button"
+
+onclick="deleteQuote()">
+
+Delete Request
+
+</button>
 
 </div>
 
@@ -934,6 +938,93 @@ document.getElementById(
 
 
 // =============================
+// PERMANENTLY DELETE A REQUEST
+// =============================
+
+window.deleteQuote = async function(){
+
+    if(!selectedQuote) return;
+
+    const quoteToDelete = selectedQuote;
+    const label = quoteToDelete.project_name || quoteToDelete.quote_id || "this request";
+
+    const confirmed = window.confirm(
+        `Permanently delete "${label}"?\n\nThis removes the request from the dashboard and cannot be undone.`
+    );
+
+    if(!confirmed) return;
+
+    const deleteButton = document.querySelector('.details-card .danger-button');
+    if(deleteButton){
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Deleting...";
+    }
+
+    // Remove the request's status history first so a foreign-key relationship
+    // cannot prevent the request itself from being deleted.
+    if(quoteToDelete.quote_id){
+        const { error: historyError } = await supabaseClient
+            .from("quote_history")
+            .delete()
+            .eq("quote_id", quoteToDelete.quote_id);
+
+        if(historyError){
+            console.error("Could not remove quote history:", historyError);
+            alert(`The request was not deleted because its status history could not be removed.\n\n${historyError.message}`);
+            if(deleteButton){
+                deleteButton.disabled = false;
+                deleteButton.textContent = "Delete Request";
+            }
+            return;
+        }
+    }
+
+    const { error } = await supabaseClient
+        .from("quote_requests")
+        .delete()
+        .eq("id", quoteToDelete.id);
+
+    if(error){
+        console.error("Request deletion failed:", error);
+        alert(`The request could not be deleted.\n\n${error.message}`);
+        if(deleteButton){
+            deleteButton.disabled = false;
+            deleteButton.textContent = "Delete Request";
+        }
+        return;
+    }
+
+    // Clean up uploaded customer attachments from the quote-files bucket.
+    // Failure here should not undo the successful request deletion.
+    const attachmentLinks = (quoteToDelete.file_link || "")
+        .split("\n")
+        .map(link => link.trim())
+        .filter(Boolean);
+
+    const storageMarker = "/storage/v1/object/public/quote-files/";
+    const attachmentPaths = attachmentLinks
+        .filter(link => link.includes(storageMarker))
+        .map(link => {
+            const encodedPath = link.slice(link.indexOf(storageMarker) + storageMarker.length).split("?")[0];
+            try { return decodeURIComponent(encodedPath); }
+            catch { return encodedPath; }
+        });
+
+    if(attachmentPaths.length){
+        const { error: storageError } = await supabaseClient.storage
+            .from("quote-files")
+            .remove(attachmentPaths);
+        if(storageError) console.warn("Request deleted, but attachment cleanup failed:", storageError);
+    }
+
+    selectedQuote = null;
+    document.getElementById("detailsPanel").innerHTML = "<p>Select a request.</p>";
+    await loadQuotes();
+    alert("Request deleted.");
+};
+
+
+// =============================
 // COUNTERS
 // =============================
 
@@ -1219,10 +1310,8 @@ data || [];
 // TOTAL
 
 
-document.getElementById(
-"totalVisitors"
-).textContent =
-visits.length;
+const totalVisitorsEl = document.getElementById("totalVisitors");
+if(totalVisitorsEl) totalVisitorsEl.textContent = visits.length;
 
 
 
@@ -1240,9 +1329,8 @@ new Date()
 
 
 
-document.getElementById(
-"todayVisitors"
-).textContent =
+const todayVisitorsEl = document.getElementById("todayVisitors");
+if(todayVisitorsEl) todayVisitorsEl.textContent =
 
 
 visits.filter(
@@ -1287,9 +1375,8 @@ weekAgo.getDate()-7
 
 
 
-document.getElementById(
-"weekVisitors"
-).textContent =
+const weekVisitorsEl = document.getElementById("weekVisitors");
+if(weekVisitorsEl) weekVisitorsEl.textContent =
 
 
 visits.filter(
@@ -1362,10 +1449,8 @@ top=page;
 
 
 
-document.getElementById(
-"topPage"
-).textContent =
-top;
+const topPageEl = document.getElementById("topPage");
+if(topPageEl) topPageEl.textContent = top;
 
 
 

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Content | PlasticBlocks3D</title>
+  <link rel="icon" href="../images/logos/logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="content-admin-body">
+  <header class="nav">
+    <div class="brand">
+      <a href="../index.html" class="logo-link"><img src="../images/logos/logo.png" alt="PlasticBlocks3D Logo"></a>
+      <div>
+        <h2>PlasticBlocks3D</h2>
+        <p>Website Content Manager</p>
+      </div>
+    </div>
+    <div class="content-admin-nav">
+      <a href="admin.html" class="button secondary">← Dashboard</a>
+      <button id="contentLogoutButton" class="primary">Logout</button>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <p class="section-label">SITE EDITOR</p>
+      <h1>Manage Website Content</h1>
+      <p class="intro-text">Edit the About page and manage the projects shown in Works / Gallery.</p>
+    </div>
+  </section>
+
+  <main class="content-admin-page">
+    <div id="contentStatus" class="content-status" role="status" aria-live="polite" hidden></div>
+
+    <div class="content-tabs" role="tablist" aria-label="Website content sections">
+      <button class="content-tab active" type="button" data-tab="about" role="tab" aria-selected="true">About Page</button>
+      <button class="content-tab" type="button" data-tab="works" role="tab" aria-selected="false">Works / Projects</button>
+    </div>
+
+    <section id="aboutTab" class="content-tab-panel">
+      <div class="content-panel-heading">
+        <div>
+          <h2>About Page Sections</h2>
+          <p>Add new sections, update existing text, and optionally include an image.</p>
+        </div>
+      </div>
+
+      <div class="content-manager-grid">
+        <aside class="content-list-panel">
+          <div class="content-list-heading">
+            <h3>Current Sections</h3>
+            <button id="newAboutButton" class="small-action-button" type="button">+ Add Section</button>
+          </div>
+          <div id="aboutSectionList" class="content-record-list">
+            <p class="content-empty">Loading sections...</p>
+          </div>
+        </aside>
+
+        <section class="content-editor-panel">
+          <h3 id="aboutEditorTitle">Add an About Section</h3>
+          <form id="aboutForm" class="content-editor-form">
+            <input id="aboutSectionId" type="hidden">
+
+            <label for="aboutTitle">Section heading</label>
+            <input id="aboutTitle" type="text" maxlength="120" placeholder="Example: The Workshop" required>
+
+            <label for="aboutContentText">Text</label>
+            <textarea id="aboutContentText" rows="8" placeholder="Write the section content. Use a blank line to start a new paragraph." required></textarea>
+
+            <label for="aboutImage">Section image (optional)</label>
+            <input id="aboutImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div id="aboutImagePreview" class="content-image-preview"></div>
+            <label class="content-checkbox-label"><input id="removeAboutImage" type="checkbox"> Remove the current image</label>
+
+            <label for="aboutSortOrder">Display order</label>
+            <input id="aboutSortOrder" type="number" min="0" step="1" value="0">
+
+            <div class="content-form-actions">
+              <button class="primary" type="submit">Save Section</button>
+              <button id="cancelAboutEdit" class="secondary" type="button">Clear</button>
+              <button id="deleteAboutButton" class="danger-button" type="button" hidden>Delete Section</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section id="worksTab" class="content-tab-panel" hidden>
+      <div class="content-panel-heading">
+        <div>
+          <h2>Works / Project Pages</h2>
+          <p>Create a project card for the Gallery, then add as many photos as you need to its individual detail page.</p>
+        </div>
+      </div>
+
+      <div class="content-manager-grid works-manager-grid">
+        <aside class="content-list-panel">
+          <div class="content-list-heading">
+            <h3>Projects</h3>
+            <button id="newWorkButton" class="small-action-button" type="button">+ New Project</button>
+          </div>
+          <div id="workProjectList" class="content-record-list">
+            <p class="content-empty">Loading projects...</p>
+          </div>
+        </aside>
+
+        <section class="content-editor-panel">
+          <h3 id="workEditorTitle">Create a Project</h3>
+          <form id="workForm" class="content-editor-form">
+            <input id="workProjectId" type="hidden">
+
+            <label for="workTitle">Project title</label>
+            <input id="workTitle" type="text" maxlength="140" placeholder="Example: Custom Camera Mount" required>
+
+            <label for="workSummary">Short summary (shown on Gallery)</label>
+            <input id="workSummary" type="text" maxlength="240" placeholder="A short description of the project">
+
+            <label for="workDescription">Project details (shown on its page)</label>
+            <textarea id="workDescription" rows="6" placeholder="Describe the design, process, materials, or finished result."></textarea>
+
+            <label for="workCoverImage">Cover image</label>
+            <input id="workCoverImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div id="workCoverPreview" class="content-image-preview"></div>
+
+            <div class="content-form-two-column">
+              <div>
+                <label for="workSortOrder">Display order</label>
+                <input id="workSortOrder" type="number" min="0" step="1" value="0">
+              </div>
+              <label class="content-checkbox-label work-published-label"><input id="workPublished" type="checkbox" checked> Publish on the public site</label>
+            </div>
+
+            <div class="content-form-actions">
+              <button class="primary" type="submit">Save Project</button>
+              <button id="cancelWorkEdit" class="secondary" type="button">Clear</button>
+              <button id="deleteWorkButton" class="danger-button" type="button" hidden>Delete Project</button>
+            </div>
+          </form>
+
+          <div id="workPhotoManager" class="work-photo-manager" hidden>
+            <div class="work-photo-heading">
+              <div>
+                <h3>Project Photos</h3>
+                <p>These pictures appear on this project's individual Works page.</p>
+              </div>
+            </div>
+            <label for="workPhotos">Add photos</label>
+            <input id="workPhotos" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+            <button id="uploadWorkPhotos" class="secondary" type="button">Upload Selected Photos</button>
+            <div id="workPhotoList" class="work-photo-grid">
+              <p class="content-empty">Save the project first to add photos.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin-content.js"></script>
+</body>
+</html>
